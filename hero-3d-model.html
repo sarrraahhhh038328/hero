@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HERo — концепт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: спокойная инженерная уверенность, без страха и драмы
+   IDEA: паспорт изделия: само устройство крупно, рядом его поведение и энергобаланс
+   PICTURE: живая 3D-капля, которую можно разобрать и «напугать» рывком
+   COLOUR and TYPE: жемчужный фон, глубокая слива, акцент — розовое световое кольцо; Unbounded + Manrope
+   LAYOUT: модель на первый экран, затем логика тревоги, автономность-калькулятор, сравнение с eNO */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f3f5,#130e15);--bg2:light-dark(#efe6eb,#1d1520);--card:light-dark(#ffffff,#221827);
+--ink:light-dark(#24151f,#f3e9ef);--mute:light-dark(#6f5a68,#b9a4b3);--line:light-dark(#e3d4dc,#3a2a3a);
+--acc:light-dark(#b0246c,#f08cbd);--ok:light-dark(#2f6f5a,#8fd6b8);--warn:light-dark(#a15c00,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,Manrope,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px)}h2{font-size:clamp(24px,3vw,34px);margin-bottom:10px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);font-size:17px}
+.scroll{overflow-x:auto}
+.top{padding-bottom:16px}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--acc);background:light-dark(#fbe3ef,#3a1c30);border-radius:99px;padding:4px 12px;margin-bottom:12px}
+.stage{position:relative;height:clamp(440px,66vh,680px);border-radius:28px;overflow:hidden;touch-action:none;cursor:grab;
+background:radial-gradient(ellipse 55% 55% at 50% 45%,light-dark(#fbe7f1,#3a1b34),transparent 70%),linear-gradient(180deg,light-dark(#f3eaef,#1b1220),light-dark(#e9dde4,#100a11))}
+.stage:active{cursor:grabbing}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#labs{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;left:0;top:0;transition:opacity .25s}
+.lab i{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--acc);border:2px solid #fff;left:-4.5px;top:-4.5px}
+.lab span{position:absolute;white-space:nowrap;font-size:13px;font-weight:600;background:light-dark(#fffffff0,#241827ee);padding:5px 10px;border-radius:10px;border:1px solid var(--line)}
+.lab.u span{bottom:12px;left:50%;transform:translateX(-50%)}.lab.d span{top:12px;left:50%;transform:translateX(-50%)}
+.lab.r span{left:14px;top:-14px}.lab.l span{right:14px;top:-14px}
+.chip{position:absolute;left:16px;top:16px;display:flex;align-items:center;gap:8px;background:light-dark(#ffffffe6,#241827e6);border:1px solid var(--line);padding:7px 12px;border-radius:99px;font-size:13px;font-weight:700}
+.chip b{width:10px;height:10px;border-radius:50%;background:#9a8f96}
+.count{position:absolute;right:16px;top:16px;font:700 28px Unbounded,sans-serif;color:var(--warn);opacity:0;transition:.2s}
+.count.on{opacity:1}
+.toast{position:absolute;left:50%;bottom:16px;transform:translate(-50%,20px);opacity:0;transition:.3s;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:600}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-top:16px}
+.grp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grp>small{color:var(--mute);font-weight:700;font-size:13px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--bg2);border-radius:22px;padding:3px}
+.seg button,.act{border:0;background:none;color:var(--ink);font:700 14px Manrope,sans-serif;padding:0 14px;min-height:40px;border-radius:99px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #0000001f;color:var(--acc)}
+.act{background:var(--ink);color:var(--bg)}.act.soft{background:var(--bg2);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
+input[type=range]{accent-color:var(--acc);width:160px;height:40px}
+.hint{color:var(--mute);font-size:14px;margin-top:10px}
+.alt{background:var(--bg2)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.card p{font-size:15px;color:var(--mute);margin:0}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s;margin-top:18px}
+.flow .card{position:relative;padding-top:46px}
+.flow .card::before{counter-increment:s;content:counter(s);position:absolute;left:20px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.pill{display:block;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:14px;background:var(--bg2)}
+.pill b{display:block}
+@media(max-width:1000px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.flow{grid-template-columns:minmax(0,1fr)}.stage{border-radius:18px}}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+@media(max-width:820px){.calc{grid-template-columns:minmax(0,1fr)}}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-bottom:14px}
+.row label{font-weight:700;font-size:15px}.row output{font-weight:700;white-space:nowrap}
+.row input{grid-column:1/-1;width:100%}
+.res{font:700 clamp(40px,6vw,64px)/1 Unbounded,sans-serif;color:var(--acc)}
+.bars{display:grid;gap:12px;margin-top:16px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 6.5em;align-items:center;gap:12px;font-size:15px}
+.bar .tr{height:24px;background:var(--bg2);border-radius:8px;overflow:hidden}
+.bar .fl{height:100%;border-radius:8px;background:var(--acc)}
+.bar b{text-align:right;white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+td:first-child{font-weight:700;width:22%}
+td.h{color:var(--acc);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;width:auto}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+ <span class="tag">Концепт</span>
+ <h1>HERo — help, even when she can't ask</h1>
+ <p class="lead" style="margin-top:10px">Зовёт на помощь, даже если ты не можешь пошевелиться. Логика eNO Badge, но без камеры и постоянной трансляции. Устройство спит, пока всё спокойно, поэтому работает месяцами, а не два часа.</p>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="stage" id="stage">
+  <div class="loading" id="loading">Загружаю 3D…</div>
+  <div id="labs"></div>
+  <div class="chip"><b id="dot"></b><span id="chipTxt">Дежурный режим · спит</span></div>
+  <div class="count" id="count"></div>
+  <div class="toast" id="toast"></div>
+ </div>
+ <div class="ctrl">
+  <div class="grp"><small>Режим</small><div class="seg" id="segMode"><button data-v="guard" aria-pressed="true">Дежурный</button><button data-v="walk" aria-pressed="false">Маршрут</button><button data-v="alert" aria-pressed="false">Тревога</button></div></div>
+  <div class="grp"><small>Крепление</small><div class="seg" id="segMount"><button data-v="key" aria-pressed="true">Брелок</button><button data-v="pin" aria-pressed="false">Брошь</button></div></div>
+  <div class="grp" id="cols"><small>Цвет</small></div>
+  <div class="grp"><small>Разобрать</small><input type="range" id="ex" min="0" max="100" value="0" aria-label="Степень разборки"></div>
+ </div>
+ <div class="ctrl">
+  <div class="grp"><small>Проверить логику</small><button class="act" id="jerk">Рывок / падение</button><button class="act soft" id="squeeze">Сжать: «я в порядке»</button><button class="act soft" id="hold">Долгое нажатие</button></div>
+ </div>
+ <p class="hint">Крутите модель мышью или пальцем. «Рывок» показывает, что будет, если девушка оцепенела и ничего не делает: через 10 секунд тревога уйдёт сама.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>Как работает: тревога не ждёт, пока она нажмёт</h2>
+ <p class="lead">Те же три способа запуска, что у eNO, плюс четвёртый — по бездействию. Он и решает проблему оцепенения.</p>
+ <div class="flow">
+  <div class="card"><h3>Заметить</h3><p>Устройство спит и следит только за движением. Резкий рывок, падение или срыв с крепления будят его за доли секунды.</p><span class="pill"><b>Ручной запуск</b>долгое нажатие на всю переднюю панель, можно через куртку</span><span class="pill"><b>Кодовое слово</b>только в режиме «Маршрут», распознаётся на самом устройстве</span></div>
+  <div class="card"><h3>Спросить</h3><p>Короткая вибрация: «ты в порядке?». Сжать устройство — значит всё хорошо.</p><span class="pill"><b>10 секунд без ответа</b>тревога уходит сама, ничего делать не нужно</span><span class="pill"><b>Таймер маршрута</b>не закрыла «я дома» — сервер поднимает тревогу, даже если телефон сел</span></div>
+  <div class="card"><h3>Доставить</h3><p>Сначала через телефон по Bluetooth. Нет телефона — устройство само включает свою связь LTE-M, которая до этого спала.</p><span class="pill"><b>Кому</b>доверенным людям в Telegram, с местом на время тревоги</span><span class="pill"><b>Без видео</b>только событие и координаты — это в сотни раз меньше энергии, чем поток</span></div>
+  <div class="card"><h3>Убедиться</h3><p>Подруга жмёт «Получила, иду» — устройство коротко вибрирует: её услышали.</p><span class="pill"><b>60 секунд тишины</b>тревога уходит следующему человеку</span><span class="pill"><b>Позже</b>оператор 24/7 как платная опция</span></div>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Почему месяцы, а не два часа</h2>
+ <p class="lead">eNO по заявлению производителя работает около двух часов ходьбы: камера, обработка и связь включены всё время маршрута. HERo большую часть времени спит.</p>
+ <div class="calc" style="margin-top:18px">
+  <div class="card">
+   <div class="row"><label for="cap">Батарея</label><output id="capO"></output><input type="range" id="cap" min="150" max="500" step="10" value="300"></div>
+   <div class="row"><label for="walk">«Маршрут» в день</label><output id="walkO"></output><input type="range" id="walk" min="0" max="4" step="0.5" value="1.5"></div>
+   <div class="row"><label for="al">Тревог и проверок в месяц</label><output id="alO"></output><input type="range" id="al" min="0" max="10" step="1" value="2"></div>
+   <p class="note">Оценки для концепта, не измерения: дежурный режим 0,1 мВт (датчик движения, сон процессора, редкий Bluetooth, LTE-M в спящем режиме), «Маршрут» 2 мВт (плюс микрофон и распознавание слова на устройстве), одна тревога около 30 мВт·ч (10 минут связи и координат). Батарея 3,7 В, используем 85% ёмкости.</p>
+  </div>
+  <div class="card">
+   <div style="color:var(--mute);font-weight:700;font-size:14px">Без подзарядки</div>
+   <div class="res" id="res">—</div>
+   <div id="resD" style="color:var(--mute);margin-top:6px"></div>
+   <div class="bars" id="bars"></div>
+  </div>
+ </div>
+ <div class="grid g4" style="margin-top:18px">
+  <div class="card"><h3>Нет камеры</h3><p>Камера и видеопоток — главные потребители энергии у eNO. Без них нет и вопросов «кто меня снимает».</p></div>
+  <div class="card"><h3>Событие вместо потока</h3><p>Передаётся короткое сообщение о тревоге и координаты, а не звук и видео в облако весь маршрут.</p></div>
+  <div class="card"><h3>Связь спит</h3><p>Bluetooth к телефону — основной канал. Своя сотовая связь просыпается только при тревоге.</p></div>
+  <div class="card"><h3>Сон по умолчанию</h3><p>Датчик движения будит процессор сам. Микрофон работает только в режиме «Маршрут», который включается на дорогу.</p></div>
+ </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+ <h2>HERo и eNO Badge</h2>
+ <p class="lead">Данные eNO — по вашему техническому разбору от 11.12.2026; данные HERo — цели концепта.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Параметр</th><th>eNO Badge</th><th>HERo</th></tr></thead>
+  <tbody>
+  <tr><td>Автономность</td><td>около 2 часов ходьбы (заявление производителя)</td><td class="h">месяцы в дежурном режиме (расчёт выше)</td></tr>
+  <tr><td>Камера</td><td>есть, видео во время маршрута уходит на серверы</td><td class="h">нет</td></tr>
+  <tr><td>Запуск тревоги</td><td>двойное нажатие, слово «enough», ИИ по звуку и картинке</td><td class="h">долгое нажатие, кодовое слово, движение + «ты в порядке?» без ответа, таймер маршрута</td></tr>
+  <tr><td>Если оцепенела</td><td>зависит от того, заметит ли ИИ</td><td class="h">тревога уходит именно потому, что ответа нет</td></tr>
+  <tr><td>Кому тревога</td><td>оператор ARC, затем экстренные службы; близкие получают уведомление</td><td class="h">сначала близкие с подтверждением «Получила, иду» и очередью; оператор — опция</td></tr>
+  <tr><td>Связь</td><td>своя 4G/eSIM весь маршрут, Bluetooth для телефона</td><td class="h">Bluetooth через телефон, своя LTE-M только при тревоге</td></tr>
+  <tr><td>Крепление</td><td>магнит или зажим на груди, шнурок</td><td class="h">брелок на ключи и сумку или магнитная брошь</td></tr>
+  <tr><td>Где работает</td><td>только Великобритания</td><td class="h">Бишкек, русский и кыргызский</td></tr>
+  </tbody></table></div>
+ <p class="note">Честный минус: без камеры оператору нечего показать, а автоматика по движению распознаёт меньше ситуаций, чем зрение и звук вместе. Это осознанный обмен на автономность, цену и приватность.</p>
+</div></section>
+
+<footer>HERo — концепт. Пропорции, состав и все цифры энергопотребления — проектные оценки; их нужно проверить на прототипе. Устройство не заменяет 102/112 и не гарантирует помощь.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const toastEl=$('#toast');let tT;const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),3200)};
+const segBind=(id,fn)=>{const g=$(id);g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v)})};
+
+/* ---------- autonomy calculator ---------- */
+const P_GUARD=0.1,P_WALK=2.0,E_AL=30;
+const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:1});
+function calc(){
+ const cap=+$('#cap').value,w=+$('#walk').value,a=+$('#al').value;
+ $('#capO').textContent=cap+' мА·ч';$('#walkO').textContent=fmt(w)+' ч';$('#alO').textContent=a;
+ const E=cap*3.7*0.85; /* mWh */
+ const day=P_GUARD*(24-w)+P_WALK*w+E_AL*a/30;
+ const days=E/day,months=days/30.4;
+ $('#res').textContent=months>=1?'≈ '+fmt(months)+' мес.':'≈ '+fmt(days)+' дн.';
+ $('#resD').textContent='Расход около '+fmt(day)+' мВт·ч в день из '+fmt(E/1000)+' Вт·ч.';
+ const rows=[['HERo, дежурный',E/P_GUARD],['HERo, «Маршрут»',E/P_WALK],['eNO Badge, маршрут',2]];
+ const mx=Math.log10(rows[0][1]);
+ $('#bars').innerHTML=rows.map(r=>`<div class="bar"><span>${r[0]}</span><div class="tr"><div class="fl" style="width:${Math.max(2,Math.log10(r[1]+1)/mx*100)}%"></div></div><b>${r[1]>=48?fmt(r[1]/24)+' дн.':fmt(r[1])+' ч'}</b></div>`).join('')+'<p class="note">Шкала логарифмическая: иначе два часа не видно рядом с месяцами. Строки «дежурный» и «Маршрут» — если держать устройство в одном режиме без перерыва.</p>';
+}
+['cap','walk','al'].forEach(id=>$('#'+id).addEventListener('input',calc));calc();
+
+/* ---------- 3D ---------- */
+const stage=$('#stage'),labs=$('#labs');
+if(!window.THREE){$('#loading').textContent='3D не загрузилось. Остальная страница работает.'}else{
+$('#loading').remove();
+const T=THREE,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C=h=>new T.Color(h).convertSRGBToLinear();
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;
+stage.prepend(renderer.domElement);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,1,1000);
+{const pm=new T.PMREMGenerator(renderer),es=new T.Scene(),sg=new T.SphereGeometry(100,32,16),cl=[],p=sg.attributes.position;
+ for(let i=0;i<p.count;i++){const y=p.getY(i)/100,c=C('#f4e6ee').lerp(C('#ffffff'),Math.max(0,y));if(y<0)c.lerp(C('#7a5470'),-y*.7);cl.push(c.r,c.g,c.b)}
+ sg.setAttribute('color',new T.Float32BufferAttribute(cl,3));es.add(new T.Mesh(sg,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})));
+ [[40,60,30],[-50,30,40]].forEach(([x,y,z],i)=>{const q=new T.Mesh(new T.PlaneGeometry(40,30),new T.MeshBasicMaterial({color:new T.Color(i?2.2:4,i?2.1:3.8,i?2.3:3.8)}));q.position.set(x,y,z);q.lookAt(0,0,0);es.add(q)});
+ scene.environment=pm.fromScene(es,0.04).texture}
+scene.add(new T.HemisphereLight(0xfff4f8,0x4a3045,0.5));
+const key=new T.DirectionalLight(0xffffff,1.2);key.position.set(30,50,80);scene.add(key);
+const rimL=new T.DirectionalLight(0xffc7e2,0.8);rimL.position.set(-60,20,-60);scene.add(rimL);
+
+/* drop outline: narrower at the top */
+const outline=(rx,ry,n=96)=>{const pts=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2,c=Math.cos(t);pts.push(new T.Vector2(rx*Math.sin(t)*(1-0.3*Math.pow(Math.max(0,c),1.3)),ry*c-ry*0.06))}return pts};
+const shape=(rx,ry)=>new T.Shape(outline(rx,ry));
+const slab=(rx,ry,depth,bevel,mat)=>{const g=new T.ExtrudeGeometry(shape(rx,ry),{depth,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel*.85,bevelSegments:10,curveSegments:64});g.translate(0,0,-depth/2);return new T.Mesh(g,mat)};
+const M=(c,r=.5,m=0)=>new T.MeshStandardMaterial({color:C(c),roughness:r,metalness:m});
+const COLS={pearl:['Жемчуг','#efe6e9','#b0246c'],rose:['Роза','#e9b6c9','#8a1650'],night:['Ночь','#2b2430','#f08cbd'],sage:['Шалфей','#b9c9bd','#7a1b4e']};
+const shellMat=new T.MeshPhysicalMaterial({color:C(COLS.pearl[1]),roughness:.38,clearcoat:.6,clearcoatRoughness:.3});
+const padMat=new T.MeshPhysicalMaterial({color:C('#f9f3f5'),roughness:.6,clearcoat:.2});
+const ringMat=new T.MeshStandardMaterial({color:C('#ffd6e8'),emissive:C('#ff3d84'),emissiveIntensity:0,roughness:.3});
+const metal=M('#d4d0d6',.25,1),pcb=M('#2c2036',.6,.1),chip=M('#141219',.35),gold=M('#d6b36a',.3,1),copper=M('#c77a3c',.35,1);
+
+const root=new T.Group();scene.add(root);
+const layers=[];const L=(z0,label,side,build)=>{const g=new T.Group();build(g);g.position.z=z0;root.add(g);const a=new T.Object3D();g.add(a);layers.push({g,z0,label,side,a});return g};
+/* front: soft-touch pad = the button */
+const front=L(7.4,'Передняя панель — это и есть кнопка','u',g=>{const pad=slab(13.5,17.5,1.2,1.4,padMat);g.add(pad);
+ const pts=outline(15.6,20.2).map(v=>new T.Vector3(v.x,v.y,0));const ring=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),160,.55,10,true),ringMat);ring.position.z=-.3;g.add(ring)});
+L(2.2,'Корпус, отверстия микрофона снизу','d',g=>{const sh=slab(16.5,21.5,3.6,2.6,shellMat);g.add(sh);
+ [-2.4,0,2.4].forEach(x=>{const h=new T.Mesh(new T.CylinderGeometry(.35,.35,1,8),chip);h.position.set(x,-24.6,0);g.add(h)})});
+L(1.6,'Плата: процессор, датчик движения, микрофон, LTE-M','u',g=>{g.add(slab(14.5,19,.8,0,pcb));
+ const b=(w,h,d,m,x,y)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,.8);g.add(o)};
+ b(5,5,1,chip,-3.5,5);b(2.4,2.4,.7,chip,4,7);b(7,6,1.4,M('#c8cbd2',.28,1),2,-4);b(1.6,1.6,.8,gold,-5,-8);
+ const v=new T.Mesh(new T.CylinderGeometry(2,2,1.4,24),metal);v.rotation.x=Math.PI/2;v.position.set(-5.5,-2.5,.9);g.add(v)});
+L(-1.2,'Плоская батарея 300 мА·ч','d',g=>{g.add(slab(13.5,17.5,2.4,.4,M('#bfc2cb',.42,.7)))});
+L(-3,'Катушка беспроводной зарядки','u',g=>{for(let r=3;r<=10;r+=1){const t=new T.Mesh(new T.TorusGeometry(r,.22,6,64),copper);g.add(t)}});
+const back=L(-3.6,'Задняя крышка с магнитами','d',g=>{g.add(slab(15.5,20.2,1.4,1.4,shellMat));
+ [[-6,6],[6,6],[0,-9]].forEach(([x,y])=>{const m=new T.Mesh(new T.CylinderGeometry(2,2,.8,24),M('#5c5866',.3,.9));m.rotation.x=Math.PI/2;m.position.set(x,y,-1.4);g.add(m)})});
+/* mounts */
+const keyG=new T.Group();back.add(keyG);
+{const lug=new T.Mesh(new T.TorusGeometry(2.4,.9,12,32),shellMat);lug.position.set(0,22.5,2.5);lug.rotation.y=Math.PI/2;keyG.add(lug);
+ const ring=new T.Mesh(new T.TorusGeometry(9,.6,10,64),metal);ring.position.set(0,32,2.5);ring.rotation.y=Math.PI/2.3;keyG.add(ring);
+ const k=new T.Mesh(new T.BoxGeometry(4,16,1),metal);k.position.set(3,44,1);k.rotation.z=.4;keyG.add(k)}
+const pinG=new T.Group();back.add(pinG);
+{const fab=new T.Mesh(new T.PlaneGeometry(60,70),new T.MeshStandardMaterial({color:C('#3d3346'),roughness:.95,transparent:true,opacity:.55,side:T.DoubleSide}));fab.position.z=-3.2;pinG.add(fab);
+ const plate=slab(12,15.5,1.2,.6,M('#d9d4da',.3,.8));plate.position.z=-5.2;pinG.add(plate)}
+pinG.visible=false;
+const ringAnchor=new T.Object3D();ringAnchor.position.set(15,6,0);front.add(ringAnchor);
+
+const lab=(t,c)=>{const d=document.createElement('div');d.className='lab '+c;d.innerHTML='<i></i><span></span>';d.querySelector('span').textContent=t;labs.appendChild(d);return d};
+const far=layers.map(Ls=>{Ls.a.position.set(0,Ls.side==='u'?22:-23,0);return{o:Ls.a,el:lab(Ls.label,Ls.side)}});
+const near=[{o:ringAnchor,el:lab('Световое кольцо: состояние видно без телефона','r')}];
+
+const colBox=$('#cols');Object.entries(COLS).forEach(([k,c],i)=>{const b=document.createElement('button');b.className='sw';b.title=c[0];b.setAttribute('aria-label','Цвет '+c[0]);b.style.background=`radial-gradient(circle at 40% 35%,#fff8,transparent 45%),${c[1]}`;b.setAttribute('aria-pressed',i===0);
+ b.onclick=()=>{colBox.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b));shellMat.color.copy(C(c[1]));ringMat.color.copy(C('#ffd6e8'));};colBox.appendChild(b)});
+
+const st={ex:0,exT:0,th:.5,ph:.15,thT:null,phT:null,R:120,mode:'guard',auto:!RM,t:0,shake:0,cd:0};
+const MODES={guard:['Дежурный режим · спит, следит за движением','#9a8f96'],walk:['Маршрут · слушает кодовое слово','#8a6be0'],ask:['Ты в порядке? Сожми устройство','#e0a040'],alert:['Тревога · ушла доверенным','#ff3d84']};
+function setMode(m){st.mode=m;$('#chipTxt').textContent=MODES[m][0];$('#dot').style.background=MODES[m][1];
+ document.querySelectorAll('#segMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));if(m!=='ask'){st.cd=0;$('#count').classList.remove('on')}}
+segBind('#segMode',setMode);
+segBind('#segMount',v=>{const k=v==='key';keyG.visible=k;pinG.visible=!k;st.auto=false;st.thT=k?.5:Math.PI*.8;st.phT=.15;toast(k?'Брелок: ушко и кольцо для ключей или сумки':'Брошь: магнитная пластина под тканью держит устройство снаружи')});
+const exIn=$('#ex');exIn.addEventListener('input',()=>{st.exT=exIn.value/100;st.auto=false;if(st.exT>.05&&Math.abs(Math.sin(st.th))<.6){st.thT=1.0;st.phT=.2}});
+$('#jerk').onclick=()=>{st.shake=1;setMode('ask');st.cd=10;$('#count').classList.add('on');toast('Резкий рывок. Устройство вибрирует и ждёт 10 секунд. Если она оцепенела, делать ничего не нужно.')};
+$('#squeeze').onclick=()=>{if(st.mode==='ask'){setMode('guard');toast('Сжала — значит, всё хорошо. Тревога отменена, никто не потревожен.')}else toast('Сжатие отвечает на вопрос «ты в порядке?». Сначала нажмите «Рывок».')};
+$('#hold').onclick=()=>{st.shake=.5;setMode('alert');toast('Долгое нажатие — тревога сразу, без вопросов и без ИИ.')};
+
+/* orbit */
+let drag=null,pinch=null;const pts=new Map();
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);st.auto=false;st.thT=null;
+ if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),R:st.R};drag=null;return}drag={x:e.clientX,y:e.clientY,th:st.th,ph:st.ph}});
+stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinch&&pts.size===2){const [a,b]=[...pts.values()];st.R=Math.min(220,Math.max(60,pinch.R*pinch.d/Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))));return}
+ if(!drag)return;st.th=drag.th-(e.clientX-drag.x)*.008;st.ph=Math.max(-1.2,Math.min(1.2,drag.ph+(e.clientY-drag.y)*.006))});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;drag=null};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('wheel',e=>{e.preventDefault();st.R=Math.min(220,Math.max(60,st.R*(1+e.deltaY*.001)))},{passive:false});
+
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<.8?50:cam.aspect<1.2?40:32;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(stage);size();
+const v3=new T.Vector3();let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;st.t+=dt;const k=1-Math.pow(.002,dt);
+ st.ex+=(st.exT-st.ex)*k;
+ if(st.thT!=null){st.th+=(st.thT-st.th)*k*.8;st.ph+=(st.phT-st.ph)*k*.8;if(Math.abs(st.thT-st.th)<.003)st.thT=null}else if(st.auto)st.th=.5+Math.sin(st.t*.3)*.5;
+ layers.forEach((Ls,i)=>Ls.g.position.z=Ls.z0+st.ex*(3-i)*9);
+ if(st.mode==='ask'&&st.cd>0){st.cd-=dt;$('#count').textContent=Math.ceil(Math.max(0,st.cd))+' с';if(st.cd<=0){setMode('alert');st.shake=.4;toast('Ответа нет 10 секунд — тревога ушла доверенным людям. Она ничего не нажимала.')}}
+ const m=st.mode;let I=0,col='#ff3d84';
+ if(m==='guard'){I=(st.t%4<.15)?1.2:0;col='#ffffff'}else if(m==='walk'){I=.9;col='#8a6be0'}else if(m==='ask'){I=RM?1.5:1+Math.sin(st.t*10)*.8;col='#ffa733'}else{I=RM?2.2:1.4+Math.sin(st.t*14)*1.2}
+ ringMat.emissive.copy(C(col));ringMat.emissiveIntensity=I;
+ if(st.shake>0){st.shake=Math.max(0,st.shake-dt*1.6);root.rotation.z=Math.sin(st.t*70)*st.shake*.06}else root.rotation.z=0;
+ const ty=st.ex*2,tz=st.ex*-4;
+ cam.position.set(st.R*Math.sin(st.th)*Math.cos(st.ph),ty+st.R*Math.sin(st.ph),tz+st.R*Math.cos(st.th)*Math.cos(st.ph));cam.lookAt(0,ty,tz);
+ renderer.render(scene,cam);
+ const W=stage.clientWidth,H=stage.clientHeight,frontView=Math.cos(st.th)>.3;
+ const put=(Lb,vis)=>{Lb.o.getWorldPosition(v3).project(cam);const x=(v3.x+1)/2*W,y=(1-v3.y)/2*H;Lb.el.style.transform=`translate(${x}px,${y}px)`;Lb.el.style.opacity=vis&&v3.z<1&&x>0&&x<W&&y>0&&y<H?1:0};
+ far.forEach(Lb=>put(Lb,st.ex>.6));near.forEach(Lb=>put(Lb,st.ex<.15&&frontView&&W>520));
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>

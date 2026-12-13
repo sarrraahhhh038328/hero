@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HERo — 3D-устройство: проверка реакций</title>
+<style>
+ body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f7f3f5;color:#24151f}
+ main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;max-width:1200px;margin:0 auto;padding:24px}
+ @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+ #device3d{height:min(70vh,620px);border-radius:24px;
+   background:radial-gradient(ellipse 55% 55% at 50% 45%,#fbe7f1,transparent 70%),linear-gradient(180deg,#f3eaef,#e9dde4)}
+ h1{font-size:24px;margin:0 0 6px}
+ p{margin:0 0 14px;color:#6f5a68}
+ .btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+ button{font:600 14px system-ui,sans-serif;border:1px solid #e3d4dc;background:#fff;color:#24151f;border-radius:99px;padding:0 14px;min-height:40px;cursor:pointer}
+ button:hover{border-color:#b0246c}
+ #status{font-weight:700;font-size:18px;min-height:1.5em}
+ code{background:#efe6eb;border-radius:6px;padding:1px 6px;font-size:14px}
+ label{font-size:14px;color:#6f5a68;display:inline-flex;gap:6px;align-items:center;margin-right:12px}
+</style>
+</head>
+<body>
+<main>
+ <div id="device3d"></div>
+ <div>
+  <h1>HERo — проверка реакций устройства</h1>
+  <p>Тестовая страница для модуля <code>static/hero-device3d.js</code>. Режим: <b id="mode">—</b></p>
+  <div id="status">Дежурный режим</div>
+  <div class="btns" style="margin-top:12px">
+   <button data-e="idle">Дежурный</button>
+   <button data-e="ask">«Ты в порядке?» (10 с)</button>
+   <button data-e="alarm">Тревога</button>
+   <button data-e="hidden">Тревога, скрытый режим</button>
+   <button data-e="help">«Иду на помощь»</button>
+   <button data-e="press">Долгое нажатие</button>
+   <button data-e="break">Срыв крепления</button>
+   <button data-e="reset">Сбросить</button>
+  </div>
+  <div style="margin-bottom:14px">
+   <label><input type="radio" name="m" value="key" checked> Брелок</label>
+   <label><input type="radio" name="m" value="pin"> Брошь</label>
+   <label><input type="checkbox" id="fb"> Показать запасную картинку (как без WebGL)</label>
+  </div>
+  <p>Отсчёт «Ты в порядке?» ведёт сама страница и каждую секунду вызывает <code>dev.tick(n)</code> — так пульс совпадает с цифрами. Через 10 секунд без ответа страница вызывает <code>dev.alarm()</code>.</p>
+ </div>
+</main>
+
+<script src="static/three.min.js"></script>
+<script src="static/hero-device3d.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+let dev = HeroDevice3D.mount('#device3d', { forceFallback: params.has('fallback') });
+const $ = s => document.querySelector(s);
+const status = t => $('#status').textContent = t;
+$('#mode').textContent = dev.mode === 'webgl' ? '3D (WebGL)' : 'картинка (без WebGL)';
+$('#fb').checked = dev.mode === 'image';
+$('#fb').onchange = e => { const q = new URLSearchParams(location.search); e.target.checked ? q.set('fallback', '1') : q.delete('fallback'); location.search = q; };
+
+let timer = 0;
+function stopCountdown() { clearInterval(timer); timer = 0; }
+function countdown(sec) {
+  stopCountdown(); let left = sec;
+  dev.ask(sec); status('Ты в порядке? Осталось ' + left + ' с');
+  timer = setInterval(() => {
+    left--;
+    if (left <= 0) { stopCountdown(); dev.alarm(); status('Ответа нет — тревога ушла доверенным'); return; }
+    dev.tick(left); status('Ты в порядке? Осталось ' + left + ' с');
+  }, 1000);
+}
+const actions = {
+  idle()   { stopCountdown(); dev.idle(); status('Дежурный режим'); },
+  ask()    { countdown(10); },
+  alarm()  { stopCountdown(); dev.alarm(); status('Тревога — красная пульсация'); },
+  hidden() { stopCountdown(); dev.alarm({ hidden: true }); status('Тревога (скрытый режим): устройство не светится'); },
+  help()   { stopCountdown(); dev.help(); status('Подруга: «Получила, иду» — две вибрации'); },
+  press()  { stopCountdown(); dev.longPress(2000); status('Долгое нажатие 2 с…');
+             setTimeout(() => { dev.alarm(); status('Долгое нажатие → тревога сразу'); }, 2000); },
+  break()  { dev.breakMount(); dev.ask(10); countdown(10); status('Срыв крепления → «Ты в порядке?»'); },
+  reset()  { stopCountdown(); dev.reset(); status('Дежурный режим'); },
+};
+document.querySelectorAll('[data-e]').forEach(b => b.onclick = () => actions[b.dataset.e]());
+document.querySelectorAll('input[name=m]').forEach(r => r.onchange = () => { dev.attachMount(); dev.setMount(r.value); });
+window.dev = dev; window.actions = actions;
+</script>
+</body>
+</html>

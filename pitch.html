@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru" class="anim">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HERo — help, even when she can't ask</title>
+<meta name="description" content="HERo — концепт носимой тревожной кнопки, которая зовёт на помощь, когда девушка не может. Учебный проект, устройства пока нет.">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/brand/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/brand/apple-touch-icon-180.png">
+<link rel="preload" href="/static/fonts/InterTight-normal-300-600-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/fonts/fonts.css">
+<link rel="stylesheet" href="/static/pitch.css">
+<link rel="stylesheet" href="/static/liquid-glass.css">
+<script>
+  /* liquid glass: преломление фона через SVG-фильтр работает только в Chromium; ?glass=lite — выключить */
+  (function () {
+    var ua = navigator.userAgent, lite = /[?&]glass=lite/.test(location.search);
+    if (!lite && /Chrome\/|Chromium\/|Edg\//.test(ua) && !/Firefox\//.test(ua)) document.documentElement.classList.add('lg-svg');
+  })();
+</script>
+</head>
+<body>
+
+<!-- SVG-фильтры liquid glass (из компонента LiquidButton): шум → смещение фона → размытие -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="lg-glass" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.05" numOctaves="1" seed="1" result="turbulence"/>
+      <feGaussianBlur in="turbulence" stdDeviation="2" result="blurredNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="blurredNoise" scale="70" xChannelSelector="R" yChannelSelector="B" result="displaced"/>
+      <feGaussianBlur in="displaced" stdDeviation="4" result="finalBlur"/>
+      <feComposite in="finalBlur" in2="finalBlur" operator="over"/>
+    </filter>
+    <!-- для больших панелей: крупнее волна, мягче смещение -->
+    <filter id="lg-glass-wide" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="2" seed="4" result="turbulence"/>
+      <feGaussianBlur in="turbulence" stdDeviation="3" result="blurredNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="blurredNoise" scale="60" xChannelSelector="R" yChannelSelector="B" result="displaced"/>
+      <feGaussianBlur in="displaced" stdDeviation="5" result="finalBlur"/>
+      <feComposite in="finalBlur" in2="finalBlur" operator="over"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- Фиксированная сцена: вечерний город (шейдер) → фиолетовый градиент → ночь; поверх — 3D-устройство -->
+<div class="scene" aria-hidden="true">
+  <div class="layer layer-dusk" id="layerDusk"><canvas id="cityfx"></canvas></div>
+  <div class="layer layer-violet" id="layerViolet"></div>
+  <div class="layer layer-night" id="layerNight"></div>
+  <div class="layer layer-device" id="deviceLayer"></div>
+  <div class="layer layer-labels" id="deviceLabels"></div>
+</div>
+
+<nav class="nav" id="nav" data-in>
+  <a class="logo" href="#hero" data-go="hero" aria-label="HERo — наверх"><img src="/static/brand/hero-logo-full-200.png" alt="HERo"></a>
+  <div class="menu">
+    <a href="#problem" data-go="problem">Проблема</a>
+    <a href="#how" data-go="how">Как работает</a>
+    <a href="#device" data-go="device">Устройство</a>
+    <a href="#wear" data-go="wear">Как носить</a>
+    <a href="#privacy" data-go="privacy">Приватность</a>
+  </div>
+  <a class="pill" href="/sim"><i class="dot"></i>Симуляция</a>
+</nav>
+
+<nav class="dots" id="dots" aria-label="Секции"></nav>
+
+<main id="top">
+
+  <!-- 1. HERO -->
+  <section class="hero" id="hero" data-title="HERo">
+    <h1 class="h-hero"><span class="mask"><span data-in>HERo</span></span></h1>
+    <p class="slogan" data-in>help, even when she can't ask</p>
+    <p class="sub" data-in>Носимая тревожная кнопка, которая зовёт на помощь, когда девушка не может</p>
+    <div class="btns hero-btns" data-in>
+      <a class="btn fill" href="/sim">Попробовать симуляцию</a>
+      <a class="btn ghost" href="#how" data-go="how">Как это работает</a>
+    </div>
+    <button class="scrollcard" type="button" data-go="problem" data-in>
+      <span>Листайте<br>вниз</span>
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3v15M5 12l6 6 6-6"/></svg>
+    </button>
+  </section>
+
+  <!-- 2. ПРОБЛЕМА -->
+  <section class="sec problem" id="problem" data-title="Проблема">
+    <span class="chip reveal">Проблема</span>
+    <h2 class="h2 reveal">Страшно не только на улице — <span class="acc">страшно, что ты не успеешь позвать</span></h2>
+    <div class="stats glass reveal">
+      <div class="stat"><b>45%</b><p>женщин в КР чувствуют себя небезопасно, гуляя одни ночью</p><small>UN Women / Ipsos, 2021</small></div>
+      <div class="stat"><b>17 316</b><p>случаев семейного насилия в 2024, против 13 104 в 2023</p><small>МВД КР</small></div>
+      <div class="stat"><b>82%</b><p>женщины среди 14 618 обратившихся в кризисные центры в 2024</p><small>Нацстатком</small></div>
+      <div class="stat"><b>93%</b><p>пострадавших не обращались за помощью</p><small>Омбудсмен КР, доклад 2023</small></div>
+    </div>
+  </section>
+
+  <!-- 3. ШОК -->
+  <section class="sec shock" id="shock" data-title="Оцепенение">
+    <span class="chip reveal">Почему кнопки в телефоне мало</span>
+    <h2 class="h2 reveal">В опасности тело может <span class="serif">просто замереть</span></h2>
+    <div class="freeze reveal">
+      <div><b>70%</b><span>сильное оцепенение</span></div>
+      <div><b>48%</b><span>крайнее оцепенение</span></div>
+    </div>
+    <p class="lede reveal">70% женщин в исследовании испытали сильное оцепенение, 48% — крайнее (Möller et al., 2017, 298 участниц). В такой момент невозможно разблокировать телефон и набрать номер. А телефон ещё может разрядиться.</p>
+  </section>
+
+  <!-- 4. КАК РАБОТАЕТ (липкая сцена, состояние устройства меняется по прокрутке) -->
+  <section class="tall how" id="how" data-title="Как работает">
+    <div class="sticky">
+      <div class="how-col">
+        <span class="chip">Как работает</span>
+        <h2 class="h2">Как это <span class="serif">работает</span></h2>
+        <ol class="steps-col" id="howSteps">
+          <li class="glass" data-i="0"><i>01</i><span>Рывок, падение или срыв — устройство само замечает</span></li>
+          <li class="glass" data-i="1"><i>02</i><span>Вибрация: “Ты в порядке?” — 10 секунд, чтобы отменить</span></li>
+          <li class="glass" data-i="2"><i>03</i><span>Нет ответа — тревога и геоточка уходят доверенным людям в Telegram</span></li>
+          <li class="glass" data-i="3"><i>04</i><span>Кто-то нажал “Иду на помощь” — она чувствует две вибрации</span></li>
+        </ol>
+        <p class="note-line">Долгое нажатие или кодовое слово — тревога сразу, без вопросов.</p>
+      </div>
+      <div class="how-state" id="howState"><i></i><span>Дежурный режим</span></div>
+    </div>
+  </section>
+
+  <!-- 5. УСТРОЙСТВО (разбор по прокрутке) -->
+  <section class="tall device" id="device" data-title="Устройство">
+    <div class="sticky">
+      <div class="dev-head">
+        <span class="chip">Устройство · концепт</span>
+        <h2 class="h2 dev-h">Маленькое. Незаметное. <span class="serif">Месяцами без зарядки.</span></h2>
+      </div>
+      <div class="specs">
+        <span class="chip big">≈40×50×15 мм</span>
+        <span class="chip big">брелок или магнитная брошь</span>
+        <span class="chip big">без камеры</span>
+        <span class="chip big">≈4 месяца на одной зарядке — расчёт</span>
+        <span class="chip big">LTE-M — работает и без телефона</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5б. КАК НОСИТЬ (липкая 3D-сцена: брелок на сумке → брошь на куртке, срыв) -->
+  <section class="tall wear" id="wear" data-title="Как носить">
+    <div class="sticky">
+      <div class="wear-stage" id="wearStage" aria-hidden="true"></div>
+      <div class="wear-col">
+        <span class="chip">Как носить · концепт</span>
+        <h2 class="h2 wear-h">Брелок или <span class="serif">брошь</span></h2>
+        <p class="wear-sub">Карабин — на сумку или ключи. Магнитная пластина — под ткань куртки, без проколов.</p>
+        <p class="wear-step" id="wearStep" aria-live="polite"><i>00</i><span>Листайте — HERo пристегнётся сам</span></p>
+        <div class="wear-act">
+          <button class="btn ghost" id="wearTear" type="button" disabled>Сорвать</button>
+          <span class="wear-hint">так HERo замечает срыв</span>
+        </div>
+        <div class="wear-ask glass" id="wearAsk" hidden role="status">
+          <div class="ask-ring">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" pathLength="100"/><circle id="wearRingC" cx="22" cy="22" r="19" pathLength="100"/></svg>
+            <b id="wearCount">10</b>
+          </div>
+          <div class="ask-txt"><b id="wearAskT">Ты в порядке?</b><span id="wearAskS">вибрация — 10 секунд, чтобы отменить</span></div>
+          <button class="btn fill" id="wearBack" type="button">Вернуть</button>
+        </div>
+      </div>
+      <div class="wear-cap glass" id="wearCap" aria-hidden="true"></div>
+      <div class="wear-fb" aria-hidden="true">
+        <div class="glass"><b>Брелок</b><span>карабин на D-кольцо сумки</span></div>
+        <div class="glass"><b>Брошь</b><span>магнит через ткань, без проколов</span></div>
+      </div>
+    </div>
+  </section>
+  <!-- 6. СРАВНЕНИЕ -->
+  <section class="sec compare" id="compare" data-title="Сравнение">
+    <div class="cmp-head">
+      <span class="chip reveal">Сравнение</span>
+      <h2 class="h2 reveal">Чем HERo <span class="serif">отличается</span></h2>
+    </div>
+    <div class="table glass reveal" role="table" aria-label="Сравнение HERo с другими решениями">
+      <div class="tr th" role="row"><span role="columnheader">Решение</span><span role="columnheader">нужен телефон в руках</span><span role="columnheader">замечает сам</span><span role="columnheader">автономность</span><span role="columnheader">камера</span></div>
+      <div class="tr me" role="row"><span role="cell"><b>HERo</b></span><span role="cell" class="ok">нет</span><span role="cell" class="ok">да</span><span role="cell" class="ok">месяцы <em>(расчёт)</em></span><span role="cell" class="ok">нет</span></div>
+      <div class="tr" role="row"><span role="cell">eNOugh</span><span role="cell">нет</span><span role="cell">да</span><span role="cell">часы</span><span role="cell">да</span></div>
+      <div class="tr" role="row"><span role="cell">Приложения на телефоне</span><span role="cell">да</span><span role="cell">нет</span><span role="cell">как у телефона</span><span role="cell">—</span></div>
+    </div>
+    <p class="fine reveal">по нашему анализу открытых данных</p>
+  </section>
+
+  <!-- 7. ПРИВАТНОСТЬ -->
+  <section class="sec privacy" id="privacy" data-title="Приватность">
+    <span class="chip reveal">Приватность</span>
+    <h2 class="h2 reveal">Безопасность <span class="serif">без слежки</span></h2>
+    <ul class="priv">
+      <li class="glass reveal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3l2-2.5h8L18 7h3v11H3z"/><circle cx="12" cy="12.5" r="3.5"/><path d="M2 2l20 20"/></svg>
+        <b>Нет камеры</b>
+      </li>
+      <li class="glass reveal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg>
+        <b>Микрофон слушает только кодовое слово и только в режиме “Маршрут”, распознавание прямо на устройстве, ничего не записывается</b>
+      </li>
+      <li class="glass reveal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>
+        <b>Есть скрытый режим — тревога без света и звука</b>
+      </li>
+    </ul>
+    <p class="fine reveal">Только 18+. Система не пытается определять согласие.</p>
+  </section>
+
+  <!-- 8. ГДЕ МЫ СЕЙЧАС -->
+  <section class="sec status" id="status" data-title="Где мы сейчас">
+    <span class="chip reveal">Статус проекта</span>
+    <h2 class="h2 reveal">Где мы <span class="serif">сейчас</span></h2>
+    <ol class="strip glass reveal">
+      <li><b>Концепт и 3D-модель</b><span class="chip up">готово</span></li>
+      <li><b>Симуляция + Telegram-бот</b><span class="chip up">готово</span></li>
+      <li><b>Прототип устройства</b><span class="chip">следующий шаг</span></li>
+    </ol>
+    <p class="lede reveal partners">Ищем партнёров среди кризисных центров и организаций Бишкека.</p>
+  </section>
+
+  <!-- 9. CTA + футер (ночной фон) -->
+  <section class="end" id="end" data-title="Попробуйте">
+    <div class="cta glass reveal">
+      <h2 class="h-cta">Попробуйте HERo<br><span class="serif">сами</span></h2>
+      <p class="lede">Нажмите кнопку на устройстве в симуляции — и тревога придёт вам в Telegram.</p>
+      <a class="btn fill big" href="/sim">Попробовать симуляцию →</a>
+      <p class="note">Это симуляция. Устройства пока нет.</p>
+    </div>
+
+    <footer class="foot">
+      <div class="foot-row">
+        <img class="foot-logo" src="/static/brand/hero-logo-full-200.png" alt="HERo">
+        <p class="foot-who">Хабибуллаева Самара · Школа ИИ-инженера КГТУ им. И. Раззакова · 2026</p>
+        <a class="link" href="https://t.me/hero_alert_demo_bot" target="_blank" rel="noopener">t.me/hero_alert_demo_bot
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+      </div>
+      <div class="wordmark" aria-hidden="true">HERo</div>
+    </footer>
+  </section>
+</main>
+
+<script src="/static/three.min.js"></script>
+<script src="/static/hero-model.js"></script>
+<script src="/static/hero-scroll3d.js"></script>
+<script src="/static/wear3d.js"></script>
+<script src="/static/pitch.js"></script>
+</body>
+</html>

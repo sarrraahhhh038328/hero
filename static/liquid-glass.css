@@ -1,0 +1,122 @@
+/* HERo — стиль liquid glass.
+ * Перенос техники компонента LiquidButton (shadcn/Tailwind) в обычный CSS:
+ *   1) преломление фона: backdrop-filter: url(#lg-glass) — SVG-фильтр feTurbulence + feDisplacementMap (в pitch.html);
+ *   2) объём: многослойные внутренние тени-блики (тёмная тема компонента);
+ *   3) hover: лёгкое увеличение.
+ * SVG-фильтр в backdrop-filter умеет только Chromium (Chrome, Edge, Яндекс): там html получает класс lg-svg.
+ * В Safari и Firefox остаются размытие и блики. ?glass=lite — без преломления (если проектор слабый). */
+
+:root{
+  /* блики по краю — из dark-варианта LiquidButton */
+  --lg-rim:
+    inset 3px 3px .5px -3.5px rgba(255,255,255,.09),
+    inset -3px -3px .5px -3.5px rgba(255,255,255,.85),
+    inset 1px 1px 1px -.5px rgba(255,255,255,.6),
+    inset -1px -1px 1px -.5px rgba(255,255,255,.6),
+    inset 0 0 6px 6px rgba(255,255,255,.12),
+    inset 0 0 2px 2px rgba(255,255,255,.06);
+  --lg-rim-soft:
+    inset 3px 3px .5px -3.5px rgba(255,255,255,.09),
+    inset -3px -3px .5px -3.5px rgba(255,255,255,.6),
+    inset 1px 1px 1px -.5px rgba(255,255,255,.45),
+    inset -1px -1px 1px -.5px rgba(255,255,255,.4),
+    inset 0 0 14px 4px rgba(255,255,255,.07),
+    inset 0 0 2px 1px rgba(255,255,255,.05);
+  --lg-drop: 0 0 8px rgba(0,0,0,.03), 0 2px 6px rgba(0,0,0,.08), 0 0 12px rgba(0,0,0,.15);
+  --lg-tint: linear-gradient(160deg, rgba(255,214,236,.10), rgba(192,180,250,.05) 60%, rgba(255,255,255,.03));
+  --lg-bf: blur(14px) saturate(1.6) brightness(1.05);          /* без SVG-фильтра */
+  --lg-bf-big: blur(18px) saturate(1.5) brightness(1.04);
+}
+html.lg-svg{
+  --lg-bf: url(#lg-glass) saturate(1.7) brightness(1.08);
+  --lg-bf-big: url(#lg-glass-wide) blur(10px) saturate(1.45);
+}
+
+/* ---------- общий материал ---------- */
+.menu, .pill, .btn.ghost, .chip.big, .how-state, .lab-box,
+.glass, .scrollcard, .btn.fill{
+  backdrop-filter: var(--lg-bf); -webkit-backdrop-filter: blur(14px) saturate(1.6);
+}
+.glass{ backdrop-filter: var(--lg-bf-big); }
+
+/* маленькие элементы: кнопки, меню, пилюли, чипы */
+.menu, .pill, .btn.ghost, .chip.big, .how-state, .lab-box{
+  background: var(--lg-tint);
+  border: 0;
+  box-shadow: var(--lg-drop), var(--lg-rim);
+}
+.menu{ border-radius: 999px; padding: calc(5*var(--u)) calc(6*var(--u)); }
+.menu a{ border-radius: 999px; }
+.menu a:hover{ background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.nav.scrolled .menu{ background: linear-gradient(160deg, rgba(40,22,80,.42), rgba(20,12,46,.32)); }
+
+.pill, .btn{ border-radius: 999px; }
+.pill:hover, .btn.ghost:hover{ background: linear-gradient(160deg, rgba(255,214,236,.16), rgba(192,180,250,.09)); box-shadow: var(--lg-drop), var(--lg-rim), 0 0 22px rgba(249,192,220,.22); }
+.btn{ transition: transform .3s, box-shadow .3s, background .3s, filter .3s; }
+.btn:hover, .pill:hover{ transform: scale(1.05); }
+.btn:active, .pill:active{ transform: scale(.98); }
+
+/* главная кнопка: «жидкое стекло» с цветом лотоса, текст тёмный */
+.btn.fill{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,0) 52%),
+    linear-gradient(100deg, rgba(250,196,201,.92), rgba(249,192,220,.9) 34%, rgba(229,188,237,.9) 68%, rgba(192,180,250,.92));
+  box-shadow: var(--lg-drop), var(--lg-rim), 0 calc(10*var(--u)) calc(30*var(--u)) rgba(229,188,237,.32);
+}
+.btn.fill:hover{ filter: brightness(1.05) saturate(1.08); box-shadow: var(--lg-drop), var(--lg-rim), 0 calc(12*var(--u)) calc(40*var(--u)) rgba(249,192,220,.5); }
+
+/* карточка «Листайте вниз» */
+.scrollcard{
+  border: 0; border-radius: calc(22*var(--u));
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,0) 45%),
+    linear-gradient(160deg, rgba(250,196,201,.62), rgba(229,188,237,.55) 55%, rgba(192,180,250,.55));
+  box-shadow: var(--lg-drop), var(--lg-rim);
+}
+.scrollcard:hover{ transform: translateY(calc(-4*var(--u))) scale(1.03); }
+
+.chip.big{ border-radius: 999px; color: var(--ink); }
+.how-state{ border-radius: 999px; }
+.lab-box{ border-radius: calc(12*var(--u)); }
+
+/* большие панели: карточки, таблица, CTA */
+.glass{
+  /* плотнее, чем кнопки: за панелями проходит светлая модель, текст должен читаться */
+  background: linear-gradient(160deg, rgba(255,214,236,.10), rgba(46,24,92,.42) 40%, rgba(26,14,60,.46));
+  border: 0;
+  box-shadow: var(--lg-rim-soft), 0 calc(24*var(--u)) calc(60*var(--u)) rgba(8,3,30,.32);
+}
+/* блик сверху: мягкая полоса света по верхней кромке (вместо тонкой линии) */
+.glass::before{
+  left: 0; right: 0; top: 0; height: 46%; border-radius: inherit; opacity: 1;
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0));
+}
+/* тонкая линия-акцент цвета лотоса остаётся — внизу блика */
+.glass::after{
+  content: ""; position: absolute; top: 0; left: 14%; right: 14%; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #fac4c9, #e5bced, #c0b4fa, transparent); opacity: .7;
+}
+.steps-col li, .priv li{ border-radius: calc(18*var(--u)); }
+.steps-col li.active{
+  background: linear-gradient(160deg, rgba(249,192,220,.2), rgba(139,108,255,.12));
+  box-shadow: var(--lg-rim), 0 0 30px rgba(249,192,220,.18), 0 calc(24*var(--u)) calc(60*var(--u)) rgba(8,3,30,.32);
+}
+.stats, .table, .strip.glass{ border-radius: calc(24*var(--u)); }
+.cta{ border-radius: calc(32*var(--u)); background: linear-gradient(180deg, rgba(120,70,170,.5), rgba(40,22,90,.55)); box-shadow: var(--lg-rim), 0 calc(40*var(--u)) calc(100*var(--u)) rgba(8,3,30,.45); }
+
+/* точки-индикатор — маленькие стеклянные капли */
+.dots button{ border: 0; box-shadow: var(--lg-rim-soft); background: rgba(255,255,255,.06); }
+
+@media (max-width:820px){
+  .scrollcard{ border-radius: 18px; }
+  .stats, .table, .strip.glass{ border-radius: 16px; }
+  .cta{ border-radius: 22px; }
+  .steps-col li, .priv li{ border-radius: 14px; }
+}
+
+/* система просит меньше прозрачности — плотные панели без преломления */
+@media (prefers-reduced-transparency: reduce){
+  .menu, .pill, .btn.ghost, .chip.big, .how-state, .lab-box, .glass, .scrollcard{
+    backdrop-filter: none; -webkit-backdrop-filter: none; background: #241a44;
+  }
+}
